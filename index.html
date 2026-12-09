@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>RPM Spec File Language Server &#8212; RPM Spec Language Server  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div class="toctree-wrapper compound">
+</div>
+<section id="rpm-spec-file-language-server">
+<h1>RPM Spec File Language Server<a class="headerlink" href="#rpm-spec-file-language-server" title="Link to this heading">¶</a></h1>
+<p><a class="reference external" href="https://github.com/dcermak/rpm-spec-language-server/actions/workflows/ci.yml"><img alt="CI Status" src="https://github.com/dcermak/rpm-spec-language-server/actions/workflows/ci.yml/badge.svg" /></a>  <a class="reference external" href="https://github.com/dcermak/rpm-spec-language-server/actions/workflows/vscode-extension.yml"><img alt="VSCode CI Status" src="https://github.com/dcermak/rpm-spec-language-server/actions/workflows/vscode-extension.yml/badge.svg" /></a>  <a class="reference external" href="https://codecov.io/gh/dcermak/rpm-spec-language-server"><img alt="Code Coverage" src="https://codecov.io/gh/dcermak/rpm-spec-language-server/graph/badge.svg?token=HN0KY22PM1" /></a> <a class="reference external" href="https://matrix.to/#/%23rpm-spec-language-server%3Amatrix.org?via=matrix.org&amp;via=one.ems.host"><img alt="Chat on - Matrix" src="https://img.shields.io/static/v1?label=Chat+on&amp;message=Matrix&amp;color=#32c954&amp;logo=Matrix" /></a></p>
+<p>This is a proof of concept implementation of a server implementing the <a class="reference external" href="https://microsoft.github.io/language-server-protocol/">Language
+Server Protocol</a> for
+RPM Spec files.</p>
+<p>Please share your feature requests with us by opening an <a class="reference external" href="https://github.com/dcermak/rpm-spec-language-server/issues/new/choose">issue</a>,
+creating a <a class="reference external" href="https://github.com/dcermak/rpm-spec-language-server/discussions/new/choose">discussion</a>
+or chat with us on matrix in <a class="reference external" href="https://matrix.to/#/%23rpm-spec-language-server%3Amatrix.org?via=matrix.org&amp;via=one.ems.host">#rpm-spec-language-server:matrix.org</a>.</p>
+<section id="supported-lsp-endpoints">
+<h2>Supported LSP endpoints<a class="headerlink" href="#supported-lsp-endpoints" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>autocompletion of macro names, spec sections and preamble keywords</p></li>
+<li><p>jump to macro definition</p></li>
+<li><p>expand macros on hover</p></li>
+<li><p>breadcrumbs/document sections</p></li>
+</ul>
+</section>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Python &gt;= 3.9</p></li>
+<li><p><a class="reference external" href="https://python-poetry.org/">poetry</a></p></li>
+</ul>
+</section>
+<section id="running-the-server">
+<h2>Running the server<a class="headerlink" href="#running-the-server" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p>Install the dependencies via <code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">install</span></code></p></li>
+<li><p>Launch the server in tcp mode (binds to <code class="docutils literal notranslate"><span class="pre">`127.0.0.1:2087</span></code> by default) via
+<code class="docutils literal notranslate"><span class="pre">poetry</span> <span class="pre">run</span> <span class="pre">rpm_lsp_server</span></code></p></li>
+</ul>
+<p>Alternatively, you can build the python package, install the wheel and run the
+module directly:</p>
+<div class="highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="go">poetry build</span>
+<span class="go">pip install --user dist/rpm_spec_language_server-*.whl</span>
+<span class="go">python -m rpm_spec_language_server</span>
+</pre></div>
+</div>
+<p>The server requires the <a class="reference external" href="https://raw.githubusercontent.com/rpm-software-management/rpm/master/docs/manual/spec.md">spec.md</a>
+file. It can either use the locally installed copy from the <code class="docutils literal notranslate"><span class="pre">rpm</span></code> package or
+(if the documentation has not been installed) from a locally cached version in
+<code class="docutils literal notranslate"><span class="pre">~/.cache/rpm/spec.md</span></code>. The language server will fetch the <code class="docutils literal notranslate"><span class="pre">spec.md</span></code> from
+the upstream github repository if neither of the previous options.</p>
+</section>
+</section>
+<section id="container-mode">
+<h1>Container Mode<a class="headerlink" href="#container-mode" title="Link to this heading">¶</a></h1>
+<p>The rpm-spec-language-server is a server that supports an <strong>experimental</strong>
+container mode. In this mode, the server is launched inside a container with the
+package directory mounted into the running container. This allows you to have
+access to a different distribution than your current one.</p>
+<p>The container mode can currently handle only one package open. The RPM spec file
+<strong>must</strong> be in the top-level directory. Additionally, the server <strong>must</strong>
+communicate via TCP. This means that you might have to reconfigure your
+lsp-client, if it assumes to communicate via stdio.</p>
+<p>To enable the container mode with Podman, proceed as follows:</p>
+<div class="highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>~/path/to/my/package
+<span class="gp">$ </span><span class="c1"># ensure that the spec file is in the current working directory!</span>
+<span class="gp">$ </span>podman<span class="w"> </span>container<span class="w"> </span>runlabel<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>ghcr.io/dcermak/rpm-spec-lang-server:<span class="nv">$distri</span>
+</pre></div>
+</div>
+<p>where you replace <code class="docutils literal notranslate"><span class="pre">$distri</span></code> with one of <code class="docutils literal notranslate"><span class="pre">tumbleweed</span></code>, <code class="docutils literal notranslate"><span class="pre">leap-15.5</span></code>,
+<code class="docutils literal notranslate"><span class="pre">leap-15.6</span></code>, <code class="docutils literal notranslate"><span class="pre">fedora</span></code> or <code class="docutils literal notranslate"><span class="pre">centos</span></code>.</p>
+<p>To use Docker, get the exact launch command as shown below:</p>
+<div class="highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>docker<span class="w"> </span>inspect<span class="w"> </span>-f<span class="w"> </span><span class="s1">&#39;{{index .Config.Labels &quot;run&quot;}}&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>ghcr.io/dcermak/rpm-spec-lang-server:<span class="nv">$distri</span><span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>sed<span class="w"> </span>-e<span class="w"> </span><span class="s1">&#39;s/podman/docker/&#39;</span><span class="w"> </span>-e<span class="w"> </span><span class="s1">&#39;s|$IMAGE|ghcr.io/dcermak/rpm-spec-lang-server:$distri|&#39;</span>
+</pre></div>
+</div>
+<p>In the example above, replace <code class="docutils literal notranslate"><span class="pre">$distri</span></code> with the desired distribution.</p>
+<section id="supported-distributions-tags">
+<h2>Supported distributions/tags<a class="headerlink" href="#supported-distributions-tags" title="Link to this heading">¶</a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">fedora</span></code>: based on <code class="docutils literal notranslate"><span class="pre">fedora:latest</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">tumbleweed</span></code>: based on <code class="docutils literal notranslate"><span class="pre">tumbleweed:latest</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">centos</span></code>: based on <code class="docutils literal notranslate"><span class="pre">centos:stream9</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">leap-15.5</span></code>: based on <code class="docutils literal notranslate"><span class="pre">leap:15.5</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">leap-15.6</span></code>: based on <code class="docutils literal notranslate"><span class="pre">leap:15.6</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="clients">
+<h1>Clients<a class="headerlink" href="#clients" title="Link to this heading">¶</a></h1>
+<section id="vscode">
+<h2>VSCode<a class="headerlink" href="#vscode" title="Link to this heading">¶</a></h2>
+<p>A very simple VSCode client is available in <code class="docutils literal notranslate"><span class="pre">clients/vscode/</span></code>. Building
+requires nodejs and the <code class="docutils literal notranslate"><span class="pre">npm</span></code> package manager:</p>
+<div class="highlight-shell-session notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>npm<span class="w"> </span>install
+<span class="gp">$ </span>npm<span class="w"> </span>run<span class="w"> </span>package
+</pre></div>
+</div>
+<p>Install the created <code class="docutils literal notranslate"><span class="pre">rpm-spec-language-server-$VERSION.vsix</span></code> and launch
+the language server in tcp mode.</p>
+</section>
+<section id="vis-with-vis-lspci">
+<h2>vis with <a class="reference external" href="https://gitlab.com/muhq/vis-lspc">vis-lspci</a><a class="headerlink" href="#vis-with-vis-lspci" title="Link to this heading">¶</a></h2>
+<p>Add to your <cite>~/.config/vis/visrc.lua</cite> this code:</p>
+<div class="highlight-lua notranslate"><div class="highlight"><pre><span></span><span class="nv">lsp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s1">&#39;plugins/vis-lspc&#39;</span><span class="p">)</span>
+<span class="nv">lsp</span><span class="p">.</span><span class="py">ls_map</span><span class="p">[</span><span class="s1">&#39;rpmspec&#39;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nv">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;RPMSpec&#39;</span><span class="p">,</span>
+<span class="w">    </span><span class="nv">cmd</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;python3 -mrpm_spec_language_server --stdio&#39;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="neovim-with-built-in-lsp-client">
+<h2>Neovim with built-in LSP client<a class="headerlink" href="#neovim-with-built-in-lsp-client" title="Link to this heading">¶</a></h2>
+<p>Copy the file <a class="reference external" href="clients/neovim/rpmspec.lua">clients/neovim/rpmspec.lua</a> to your <code class="docutils literal notranslate"><span class="pre">/lsp/</span></code>
+directory (most likely <code class="docutils literal notranslate"><span class="pre">$XDG_CONFIG_HOME/nvim/lsp/</span></code>) and modify
+according to your installation.</p>
+</section>
+<section id="neovim-with-coc-nvim-plugin">
+<h2>Neovim with <a class="reference external" href="https://github.com/neoclide/coc.nvim">coc.nvim</a> plugin<a class="headerlink" href="#neovim-with-coc-nvim-plugin" title="Link to this heading">¶</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p><a class="reference external" href="https://github.com/neoclide/coc.nvim">coc.nvim</a> is licensed under the non-free “activist” <a class="reference external" href="https://github.com/neoclide/coc.nvim/blob/master/LICENSE.md">Anti 996 License</a></p>
+</div>
+<p>Open nvim, run <code class="docutils literal notranslate"><span class="pre">:CocConfig</span></code>, and merge the following JSON into your
+configuration</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;languageserver&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">&quot;spec&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="nt">&quot;command&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;rpm_lsp_server&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">&quot;args&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;--stdio&quot;</span><span class="p">],</span>
+<span class="w">            </span><span class="nt">&quot;filetypes&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;spec&quot;</span><span class="p">]</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+</section>
+<section id="emacs-with-lsp-mode-el">
+<h2>Emacs with <a class="reference external" href="https://emacs-lsp.github.io/lsp-mode/">lsp-mode.el</a><a class="headerlink" href="#emacs-with-lsp-mode-el" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">lsp-mode</span></code> has builtin support for the rpm-spec-language-server. All you have
+to do is to require <code class="docutils literal notranslate"><span class="pre">'lsp-rpm-spec</span></code> and launching <code class="docutils literal notranslate"><span class="pre">lsp-mode</span></code>. With
+<code class="docutils literal notranslate"><span class="pre">use-package</span></code>, this can be implemented as follows utilizing <code class="docutils literal notranslate"><span class="pre">rpm-spec-mode</span></code>:</p>
+<div class="highlight-lisp notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="nb">use-package</span><span class="w"> </span><span class="nv">lsp-mode</span>
+<span class="w">  </span><span class="ss">:ensure</span><span class="w"> </span><span class="no">t</span>
+<span class="w">  </span><span class="ss">:commands</span><span class="w"> </span><span class="p">(</span><span class="nv">lsp</span><span class="w"> </span><span class="nv">lsp-deferred</span><span class="p">)</span>
+<span class="w">  </span><span class="ss">:hook</span><span class="w"> </span><span class="p">((</span><span class="nv">rpm-spec-mode</span><span class="w"> </span><span class="o">.</span><span class="w"> </span><span class="nv">lsp-deferred</span><span class="p">)))</span>
+
+<span class="p">(</span><span class="nb">use-package</span><span class="w"> </span><span class="nv">rpm-spec-mode</span>
+<span class="w">  </span><span class="ss">:ensure</span><span class="w"> </span><span class="no">t</span>
+<span class="w">  </span><span class="ss">:mode</span><span class="w"> </span><span class="s">&quot;\\.spec&#39;&quot;</span>
+<span class="w">  </span><span class="ss">:config</span><span class="w"> </span><span class="p">(</span><span class="nb">require</span><span class="w"> </span><span class="ss">&#39;lsp-rpm-spec</span><span class="p">))</span>
+</pre></div>
+</div>
+</section>
+<section id="emacs-with-eglot-el">
+<h2>Emacs with <cite>eglot.el</cite><a class="headerlink" href="#emacs-with-eglot-el" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">eglot</span></code> is the builtin LSP Client for Emacs. Support for the
+rpm-spec-language-server can be added by evaluating the following snippet
+(e.g. in your <code class="docutils literal notranslate"><span class="pre">init.el</span></code> or directly in the scratch buffer):</p>
+<div class="highlight-lisp notranslate"><div class="highlight"><pre><span></span><span class="p">(</span><span class="nb">require</span><span class="w"> </span><span class="ss">&#39;eglot</span><span class="p">)</span>
+<span class="p">(</span><span class="nv">add-to-list</span><span class="w"> </span><span class="ss">&#39;eglot-server-programs</span>
+<span class="w">               </span><span class="o">&#39;</span><span class="p">(</span><span class="nv">rpm-spec-mode</span><span class="w"> </span><span class="o">.</span><span class="w"> </span><span class="p">(</span><span class="s">&quot;localhost&quot;</span><span class="w"> </span><span class="mi">2087</span><span class="p">)))</span>
+</pre></div>
+</div>
+<p>Then start the language server in tcp mode and invoke eglot via <code class="docutils literal notranslate"><span class="pre">M-x</span> <span class="pre">eglot</span></code>.</p>
+</section>
+</section>
+<section id="indices-and-tables">
+<h1>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading">¶</a></h1>
+<ul class="simple">
+<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
+<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>
+<li><p><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></p></li>
+</ul>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="#">RPM Spec Language Server</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="#">Documentation overview</a><ul>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2023, Dan Čermák, Matěj Cepl, Jehan Singh.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/index.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
